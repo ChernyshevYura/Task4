@@ -1,0 +1,9 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Email__ApiKey: ${EMAIL_API_KEY:-}
+      Email__Sender: ${EMAIL_SENDER:-}

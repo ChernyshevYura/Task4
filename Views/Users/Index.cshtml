@@ -1,0 +1,170 @@
+@model UsersIndexViewModel
+@{
+    ViewData["Title"] = "Users";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">User Management</h1>
+</div>
+
+<div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-3">
+    <div class="btn-toolbar gap-2" role="toolbar" aria-label="User actions">
+        <button type="submit"
+                class="btn btn-primary"
+                asp-action="Block"
+                form="users-form"
+                data-requires-selection
+                disabled>
+            Block
+        </button>
+        <span class="d-inline-block" tabindex="0" data-bs-toggle="tooltip" data-bs-title="Unblock selected users">
+            <button type="submit"
+                    class="btn btn-outline-secondary"
+                    asp-action="Unblock"
+                    form="users-form"
+                    data-requires-selection
+                    aria-label="Unblock selected users"
+                    disabled>
+                <svg class="bi" width="16" height="16" fill="currentColor" aria-hidden="true" viewBox="0 0 16 16">
+                    <path fill-rule="evenodd" d="M12 0a4 4 0 0 1 4 4v2.5h-1V4a3 3 0 1 0-6 0v2h.5A2.5 2.5 0 0 1 12 8.5v5A2.5 2.5 0 0 1 9.5 16h-7A2.5 2.5 0 0 1 0 13.5v-5A2.5 2.5 0 0 1 2.5 6H8V4a4 4 0 0 1 4-4M2.5 7A1.5 1.5 0 0 0 1 8.5v5A1.5 1.5 0 0 0 2.5 15h7a1.5 1.5 0 0 0 1.5-1.5v-5A1.5 1.5 0 0 0 9.5 7z"/>
+                </svg>
+            </button>
+        </span>
+        <span class="d-inline-block" tabindex="0" data-bs-toggle="tooltip" data-bs-title="Delete selected users">
+            <button type="submit"
+                    class="btn btn-outline-danger"
+                    asp-action="Delete"
+                    form="users-form"
+                    data-requires-selection
+                    aria-label="Delete selected users"
+                    disabled>
+                <svg class="bi" width="16" height="16" fill="currentColor" aria-hidden="true" viewBox="0 0 16 16">
+                    <path d="M6.5 1h3a.5.5 0 0 1 .5.5v1H6v-1a.5.5 0 0 1 .5-.5M11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3A1.5 1.5 0 0 0 5 1.5v1H1.5a.5.5 0 0 0 0 1h.538l.853 10.66A2 2 0 0 0 4.885 16h6.23a2 2 0 0 0 1.994-1.84l.853-10.66h.538a.5.5 0 0 0 0-1zm1.958 1-.846 10.58a1 1 0 0 1-.997.92h-6.23a1 1 0 0 1-.997-.92L3.042 3.5zm-7.487 1a.5.5 0 0 1 .528.47l.5 8.5a.5.5 0 0 1-.998.06L5 5.03a.5.5 0 0 1 .47-.53Zm5.058 0a.5.5 0 0 1 .47.53l-.5 8.5a.5.5 0 1 1-.998-.06l.5-8.5a.5.5 0 0 1 .528-.47M8 4.5a.5.5 0 0 1 .5.5v8.5a.5.5 0 0 1-1 0V5a.5.5 0 0 1 .5-.5"/>
+                </svg>
+            </button>
+        </span>
+        <span class="d-inline-block" tabindex="0" data-bs-toggle="tooltip" data-bs-title="Delete all unverified users">
+            <button type="submit"
+                    class="btn btn-outline-danger"
+                    asp-action="DeleteUnverified"
+                    form="users-form"
+                    aria-label="Delete all unverified users">
+                <svg class="bi" width="16" height="16" fill="currentColor" aria-hidden="true" viewBox="0 0 16 16">
+                    <path d="M11 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0M8 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4m.256 7a4.5 4.5 0 0 1-.229-1.004H3c.001-.246.154-.986.832-1.664C4.484 10.68 5.711 10 8 10q.39 0 .74.025c.226-.341.496-.65.804-.918Q8.844 9.002 8 9c-5 0-6 3-6 4s1 1 1 1z"/>
+                    <path d="M12.5 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7m-.646-4.854.646.647.646-.647a.5.5 0 0 1 .708.708l-.647.646.647.646a.5.5 0 0 1-.708.708l-.646-.647-.646.647a.5.5 0 0 1-.708-.708l.647-.646-.647-.646a.5.5 0 0 1 .708-.708"/>
+
+                </svg>
+            </button>
+        </span>
+    </div>
+
+    <form asp-action="Index" method="get" class="d-flex flex-wrap align-items-center gap-2">
+        <input type="hidden" name="sortBy" value="@Model.SortBy" />
+        <input type="hidden" name="sortDirection" value="@Model.SortDirection" />
+        <label for="filter" class="form-label mb-0">Filter</label>
+        <input id="filter"
+               name="filter"
+               value="@Model.Filter"
+               class="form-control form-control-sm w-auto flex-grow-1"
+               placeholder="Name or email" />
+        <button type="submit" class="btn btn-outline-secondary btn-sm">Apply</button>
+        @if (!string.IsNullOrWhiteSpace(Model.Filter))
+        {
+            <a asp-action="Index"
+               asp-route-sortBy="@Model.SortBy"
+               asp-route-sortDirection="@Model.SortDirection"
+               class="btn btn-link btn-sm px-0">
+                Clear
+            </a>
+        }
+    </form>
+</div>
+
+<form id="users-form" method="post">
+    <div class="table-responsive">
+        <table class="table table-hover users-table">
+            <thead>
+            <tr>
+                <th class="selection-column" scope="col">
+                    <input id="select-all" class="form-check-input" type="checkbox" aria-label="Select all users" />
+                </th>
+                <th scope="col">
+                    <a asp-action="Index"
+                       asp-route-filter="@Model.Filter"
+                       asp-route-sortBy="name"
+                       asp-route-sortDirection='@Model.GetNextSortDirection("name")'
+                       class="link-dark text-decoration-none">
+                        Name
+                        @if (Model.IsSortedBy("name"))
+                        {
+                            <span aria-hidden="true">@(Model.SortDirection == "asc" ? "↓" : "↑")</span>
+                        }
+                    </a>
+                </th>
+                <th scope="col">
+                    <a asp-action="Index"
+                       asp-route-filter="@Model.Filter"
+                       asp-route-sortBy="email"
+                       asp-route-sortDirection='@Model.GetNextSortDirection("email")'
+                       class="link-dark text-decoration-none">
+                        Email
+                        @if (Model.IsSortedBy("email"))
+                        {
+                            <span aria-hidden="true">@(Model.SortDirection == "asc" ? "↓" : "↑")</span>
+                        }
+                    </a>
+                </th>
+                <th scope="col">
+                    <a asp-action="Index"
+                       asp-route-filter="@Model.Filter"
+                       asp-route-sortBy="status"
+                       asp-route-sortDirection='@Model.GetNextSortDirection("status")'
+                       class="link-dark text-decoration-none">
+                        Status
+                        @if (Model.IsSortedBy("status"))
+                        {
+                            <span aria-hidden="true">@(Model.SortDirection == "asc" ? "↓" : "↑")</span>
+                        }
+                    </a>
+                </th>
+                <th scope="col">
+                    <a asp-action="Index"
+                       asp-route-filter="@Model.Filter"
+                       asp-route-sortBy="lastLogin"
+                       asp-route-sortDirection='@Model.GetNextSortDirection("lastLogin")'
+                       class="link-dark text-decoration-none">
+                        Last login
+                        @if (Model.IsSortedBy("lastLogin"))
+                        {
+                            <span aria-hidden="true">@(Model.SortDirection == "asc" ? "↓" : "↑")</span>
+                        }
+                    </a>
+                </th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var user in Model.Users)
+            {
+                <tr>
+                    <td>
+                        <input class="form-check-input user-selection"
+                               type="checkbox"
+                               name="selectedUserIds"
+                               value="@user.Id"
+                               aria-label="Select @user.Email" />
+                    </td>
+                    <td>@user.Name</td>
+                    <td>@user.Email</td>
+                    <td><span class="badge @user.StatusBadgeClass">@user.Status</span></td>
+                    <td>@(user.LastLoginAt?.ToString("yyyy-MM-dd HH:mm 'UTC'") ?? "Never")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.Users.Count == 0)
+    {
+        <p class="text-muted">No users found.</p>
+    }
+</form>
